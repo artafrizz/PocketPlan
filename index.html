@@ -134,7 +134,7 @@
         <!-- Festive Candy Cane Outer Card -->
         <div class="candy-cane-border rounded-3xl max-w-md w-full shadow-2xl relative my-auto">
             
-            <!-- Floating Holiday Decorations -->
+            <!-- Floating Holiday Decorations with pointer-events-none -->
             <div class="absolute -top-5 -left-4 text-4xl select-none drop-shadow pointer-events-none">🍬</div>
             <div class="absolute -top-5 -right-4 text-4xl select-none drop-shadow pointer-events-none">🎄</div>
             <div class="absolute -bottom-5 -left-3 text-4xl select-none drop-shadow pointer-events-none">🍪</div>
@@ -169,28 +169,28 @@
                 
                 <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-red-100 border border-red-300 text-red-800 text-xs font-semibold"></div>
 
-                <form id="auth-form" class="space-y-4">
+                <form id="auth-form" class="space-y-4 relative z-10">
                     <div>
                         <label for="auth-username" class="block text-xs font-bold text-red-800 mb-1 uppercase">🍬 Username</label>
                         <input type="text" id="auth-username" required autocomplete="username"
-                            class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none" 
+                            class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none relative z-20" 
                             placeholder="e.g. gingerbread_saver">
                     </div>
                     <div>
                         <label for="auth-password" class="block text-xs font-bold text-red-800 mb-1 uppercase">🍪 Password</label>
                         <input type="password" id="auth-password" required autocomplete="current-password"
-                            class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none" 
+                            class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none relative z-20" 
                             placeholder="••••••••">
                     </div>
 
                     <button type="submit" id="auth-btn" 
-                        class="w-full bg-gradient-to-r from-red-600 via-red-700 to-green-700 hover:from-red-700 hover:to-green-800 text-white font-bold py-3 rounded-xl shadow-lg border-2 border-white transition cursor-pointer">
+                        class="w-full bg-gradient-to-r from-red-600 via-red-700 to-green-700 hover:from-red-700 hover:to-green-800 text-white font-bold py-3 rounded-xl shadow-lg border-2 border-white transition cursor-pointer relative z-20">
                         Sign Up 🎁
                     </button>
                 </form>
 
-                <div class="mt-5 text-center pt-3 border-t border-amber-200">
-                    <button type="button" id="auth-toggle-btn" class="text-sm text-green-800 hover:text-red-700 hover:underline font-bold cursor-pointer">
+                <div class="mt-5 text-center pt-3 border-t border-amber-200 relative z-10">
+                    <button type="button" id="auth-toggle-btn" class="text-sm text-green-800 hover:text-red-700 hover:underline font-bold cursor-pointer relative z-20">
                         Already have an account? Log in ❄️
                     </button>
                 </div>
@@ -222,3 +222,130 @@
         <header class="theme-header text-white p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white shadow-inner shrink-0">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold"><span id="header-username">User</span>'s PocketPlan</h1>
+                    <p class="text-white/80 text-xs mt-0.5">Track spending, split bills, and reach your savings goals.</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <!-- Direct Download Button -->
+                <button type="button" id="download-app-btn" class="flex items-center gap-1.5 bg-white text-emerald-800 hover:bg-emerald-50 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm">
+                    📥 Download
+                </button>
+
+                <!-- Theme Picker -->
+                <div class="flex items-center gap-1.5 theme-header-sub px-3 py-2 rounded-xl">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-white/90 mr-1">Theme:</span>
+                    <button type="button" data-set-theme="white" title="White" class="w-5 h-5 rounded-full bg-white border-2 border-slate-300 hover:scale-110 transition"></button>
+                    <button type="button" data-set-theme="black" title="Black" class="w-5 h-5 rounded-full bg-zinc-900 border-2 border-zinc-500 hover:scale-110 transition"></button>
+                    <button type="button" data-set-theme="blue" title="Blue" class="w-5 h-5 rounded-full bg-blue-500 border-2 border-white hover:scale-110 transition"></button>
+                    <button type="button" data-set-theme="pink" title="Pink" class="w-5 h-5 rounded-full bg-pink-500 border-2 border-white hover:scale-110 transition"></button>
+                    <button type="button" data-set-theme="purple" title="Purple" class="w-5 h-5 rounded-full bg-purple-500 border-2 border-white hover:scale-110 transition"></button>
+                </div>
+
+                <!-- Income Input -->
+                <div class="flex items-center gap-2 theme-header-sub px-4 py-2 rounded-xl">
+                    <label for="monthly-income" class="text-xs font-semibold uppercase tracking-wide text-white/90">Income ($):</label>
+                    <input type="number" id="monthly-income" value="3000" min="0" step="50"
+                        class="w-24 px-2 py-1 rounded-lg bg-white text-slate-900 font-bold text-sm focus:outline-none">
+                </div>
+
+                <button type="button" id="logout-btn" class="bg-black/30 hover:bg-black/50 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                    Log Out
+                </button>
+            </div>
+        </header>
+
+        <!-- Overview Metrics -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="theme-card p-4 rounded-2xl shadow-sm border">
+                <p class="text-xs font-semibold theme-muted uppercase">Total Expenses</p>
+                <p id="total-expenses-display" class="text-2xl font-bold mt-1">$0.00</p>
+            </div>
+            <div class="theme-card p-4 rounded-2xl shadow-sm border">
+                <p class="text-xs font-semibold theme-muted uppercase">Remaining Budget</p>
+                <p id="remaining-budget-display" class="text-2xl font-bold text-emerald-500 mt-1">$3,000.00</p>
+            </div>
+            <div class="theme-card p-4 rounded-2xl shadow-sm border">
+                <p class="text-xs font-semibold theme-muted uppercase">Friends Owe You</p>
+                <p id="total-owed-display" class="text-2xl font-bold text-indigo-500 mt-1">$0.00</p>
+            </div>
+        </div>
+
+        <!-- Main 2-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- SECTION 1: PERSONAL BUDGET & EXPENSE LOG -->
+            <section class="theme-card p-6 rounded-2xl shadow-sm border flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-bold mb-1">1. Personal Budget & Expenses</h2>
+                    <p class="text-xs theme-muted mb-4">Log your daily spending by category.</p>
+
+                    <form id="expense-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+                        <input type="text" id="exp-name" placeholder="Item (e.g. Groceries)" required
+                            class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
+                        <select id="exp-category" class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
+                            <option value="Food & Dining">Food & Dining</option>
+                            <option value="Housing & Bills">Housing & Bills</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Fun & Shopping">Fun & Shopping</option>
+                        </select>
+                        <div class="flex gap-2">
+                            <input type="number" id="exp-amount" placeholder="$ Amount" min="0.01" step="0.01" required
+                                class="theme-input w-full px-3 py-2 border rounded-xl text-sm focus:outline-none">
+                            <button type="submit" class="theme-btn px-4 py-2 rounded-xl text-sm font-semibold transition shrink-0">Add</button>
+                        </div>
+                    </form>
+
+                    <!-- Expense List -->
+                    <div id="expense-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <p class="text-xs theme-muted italic">No expenses added yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: GROUP EXPENSE SPLITTER -->
+            <section class="theme-card p-6 rounded-2xl shadow-sm border flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-bold mb-1">2. Expense Splitter</h2>
+                    <p class="text-xs theme-muted mb-4">Split a shared bill equally and track who owes you.</p>
+
+                    <form id="split-form" class="space-y-2 mb-4">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="split-title" placeholder="Bill (e.g. Pizza Night)" required
+                                class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
+                            <input type="number" id="split-total" placeholder="Total Bill ($)" min="0.01" step="0.01" required
+                                class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="split-friends" placeholder="Friends' names (comma separated)" required
+                                class="theme-input w-full px-3 py-2 border rounded-xl text-sm focus:outline-none">
+                            <button type="submit" class="theme-btn px-4 py-2 rounded-xl text-sm font-semibold transition shrink-0">Split</button>
+                        </div>
+                    </form>
+
+                    <!-- Split Bills List -->
+                    <div id="split-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <p class="text-xs theme-muted italic">No shared bills yet.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- SECTION 3: SAVINGS GOALS TRACKER WITH PHOTO & PROGRESS BAR -->
+        <section class="theme-card p-6 rounded-2xl shadow-sm border">
+            <div class="mb-5">
+                <h2 class="text-lg font-bold">3. Savings Goals</h2>
+                <p class="text-xs theme-muted mb-4">Add what you're saving for, attach a photo via URL or camera, and track your progress bar.</p>
+
+                <form id="goal-form" class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+                    <input type="text" id="goal-name" placeholder="Goal name (e.g. Headphones)" required
+                        class="theme-input md:col-span-3 px-3 py-2 border rounded-xl text-sm focus:outline-none">
+                    
+                    <input type="number" id="goal-target" placeholder="
