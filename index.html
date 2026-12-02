@@ -135,10 +135,10 @@
         <div class="candy-cane-border rounded-3xl max-w-md w-full shadow-2xl relative my-auto">
             
             <!-- Floating Holiday Decorations -->
-            <div class="absolute -top-5 -left-4 text-4xl select-none drop-shadow">🍬</div>
-            <div class="absolute -top-5 -right-4 text-4xl select-none drop-shadow">🎄</div>
-            <div class="absolute -bottom-5 -left-3 text-4xl select-none drop-shadow">🍪</div>
-            <div class="absolute -bottom-5 -right-3 text-4xl select-none drop-shadow">🎁</div>
+            <div class="absolute -top-5 -left-4 text-4xl select-none drop-shadow pointer-events-none">🍬</div>
+            <div class="absolute -top-5 -right-4 text-4xl select-none drop-shadow pointer-events-none">🎄</div>
+            <div class="absolute -bottom-5 -left-3 text-4xl select-none drop-shadow pointer-events-none">🍪</div>
+            <div class="absolute -bottom-5 -right-3 text-4xl select-none drop-shadow pointer-events-none">🎁</div>
 
             <!-- Inner Gingerbread & Snow Card -->
             <div class="bg-[#fffbeb] text-amber-950 rounded-2xl p-7 sm:p-8 relative overflow-hidden">
@@ -167,28 +167,30 @@
 
                 <p id="auth-subtitle" class="text-sm text-amber-900/80 mb-5">Create an account to save your holiday budget, splits, and gift goals.</p>
                 
-                <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+                <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-red-100 border border-red-300 text-red-800 text-xs font-semibold"></div>
+
+                <form id="auth-form" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-red-800 mb-1 uppercase">🍬 Username</label>
-                        <input type="text" id="auth-username" required 
+                        <label for="auth-username" class="block text-xs font-bold text-red-800 mb-1 uppercase">🍬 Username</label>
+                        <input type="text" id="auth-username" required autocomplete="username"
                             class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none" 
                             placeholder="e.g. gingerbread_saver">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-red-800 mb-1 uppercase">🍪 Password</label>
-                        <input type="password" id="auth-password" required 
+                        <label for="auth-password" class="block text-xs font-bold text-red-800 mb-1 uppercase">🍪 Password</label>
+                        <input type="password" id="auth-password" required autocomplete="current-password"
                             class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none" 
                             placeholder="••••••••">
                     </div>
 
                     <button type="submit" id="auth-btn" 
-                        class="w-full bg-gradient-to-r from-red-600 via-red-700 to-green-700 hover:from-red-700 hover:to-green-800 text-white font-bold py-3 rounded-xl shadow-lg border-2 border-white transition">
+                        class="w-full bg-gradient-to-r from-red-600 via-red-700 to-green-700 hover:from-red-700 hover:to-green-800 text-white font-bold py-3 rounded-xl shadow-lg border-2 border-white transition cursor-pointer">
                         Sign Up 🎁
                     </button>
                 </form>
 
                 <div class="mt-5 text-center pt-3 border-t border-amber-200">
-                    <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-sm text-green-800 hover:text-red-700 hover:underline font-bold">
+                    <button type="button" id="auth-toggle-btn" class="text-sm text-green-800 hover:text-red-700 hover:underline font-bold cursor-pointer">
                         Already have an account? Log in ❄️
                     </button>
                 </div>
@@ -208,8 +210,8 @@
             </div>
 
             <div class="flex justify-end gap-3">
-                <button type="button" onclick="closeCameraModal()" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-medium text-sm">Cancel</button>
-                <button type="button" onclick="captureGoalPhoto()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium text-sm shadow">Capture Photo</button>
+                <button type="button" id="cancel-camera-btn" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-medium text-sm">Cancel</button>
+                <button type="button" id="capture-photo-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium text-sm shadow">Capture Photo</button>
             </div>
         </div>
     </div>
@@ -220,21 +222,3 @@
         <header class="theme-header text-white p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-white shadow-inner shrink-0">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold"><span id="header-username">User</span>'s PocketPlan</h1>
-                    <p class="text-white/80 text-xs mt-0.5">Track spending, split bills, and reach your savings goals.</p>
-                </div>
-            </div>
-            
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <!-- Direct Download Button -->
-                <button onclick="downloadAppFile()" class="flex items-center gap-1.5 bg-white text-emerald-800 hover:bg-emerald-50 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm">
-                    📥 Download
-                </button>
-
-                <!-- Theme Picker -->
-                <div class="flex items-
