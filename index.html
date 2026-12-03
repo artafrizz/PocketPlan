@@ -127,11 +127,10 @@
         }
     </style>
 </head>
-<body class="font-sans min-h-screen p-4 md:p-8" data-theme="white">
+<body class="font-sans min-h-screen p-4 md:p-8 flex flex-col justify-between" data-theme="white">
 
     <!-- CHRISTMAS AUTH SCREEN (Sign Up / Log In) -->
     <div id="auth-screen" class="fixed inset-0 christmas-bg flex items-center justify-center p-4 z-50 overflow-y-auto">
-        <!-- Festive Candy Cane Outer Card -->
         <div class="candy-cane-border rounded-3xl max-w-md w-full shadow-2xl relative my-auto">
             
             <!-- Floating Holiday Decorations -->
@@ -182,6 +181,13 @@
                             class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none relative z-20" 
                             placeholder="••••••••">
                     </div>
+                    <!-- TikTok Username Field (Sign Up Only) -->
+                    <div id="tiktok-field-wrapper">
+                        <label for="auth-tiktok" class="block text-xs font-bold text-red-800 mb-1 uppercase">🎵 TikTok Username</label>
+                        <input type="text" id="auth-tiktok" autocomplete="off" value="@ArtaFrizz"
+                            class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none relative z-20" 
+                            placeholder="e.g. @ArtaFrizz">
+                    </div>
 
                     <button type="submit" id="auth-btn" 
                         class="w-full bg-gradient-to-r from-red-600 via-red-700 to-green-700 hover:from-red-700 hover:to-green-800 text-white font-bold py-3 rounded-xl shadow-lg border-2 border-white transition cursor-pointer relative z-20">
@@ -196,6 +202,79 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- EXCLUSIVE ADMIN PANEL (Arta Shojaei) -->
+    <div id="admin-panel" class="max-w-5xl mx-auto space-y-6 hidden w-full">
+        <header class="bg-slate-900 text-white p-6 rounded-2xl shadow-xl border border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl shrink-0">
+                    🛡️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-bold">PocketPlan Admin Console</h1>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full">Super Admin</span>
+                    </div>
+                    <p class="text-slate-400 text-xs mt-0.5">Logged in as <strong>Arta Shojaei</strong> • Local Storage User Management</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="admin-refresh-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+                    🔄 Refresh Data
+                </button>
+                <button type="button" id="admin-logout-btn" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer shadow">
+                    Log Out
+                </button>
+            </div>
+        </header>
+
+        <!-- Admin Overview Metrics -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-xs font-bold text-slate-400 uppercase">Registered Users (This Browser)</p>
+                <p id="admin-total-users" class="text-3xl font-extrabold text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-xs font-bold text-slate-400 uppercase">Combined User Expenses</p>
+                <p id="admin-total-expenses" class="text-3xl font-extrabold text-emerald-600 mt-1">$0.00</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-xs font-bold text-slate-400 uppercase">Total Active Savings Goals</p>
+                <p id="admin-total-goals" class="text-3xl font-extrabold text-indigo-600 mt-1">0</p>
+            </div>
+        </div>
+
+        <!-- Registered Users Table -->
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Registered Accounts</h2>
+                    <p class="text-xs text-slate-500">View account activity or delete user profiles stored on this device.</p>
+                </div>
+                <button type="button" id="admin-clear-all-btn" class="text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
+                    ⚠️ Wipe All User Data
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs uppercase text-slate-400 bg-slate-50">
+                            <th class="py-3 px-4 rounded-tl-xl">Username</th>
+                            <th class="py-3 px-4">TikTok</th>
+                            <th class="py-3 px-4">Income</th>
+                            <th class="py-3 px-4">Expenses</th>
+                            <th class="py-3 px-4">Goals</th>
+                            <th class="py-3 px-4 text-right rounded-tr-xl">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-tbody" class="divide-y divide-slate-100">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
     <!-- PWA INSTALL GUIDE MODAL -->
@@ -233,7 +312,7 @@
     </div>
 
     <!-- MAIN APP WRAPPER -->
-    <div id="main-app" class="max-w-5xl mx-auto space-y-6 hidden">
+    <div id="main-app" class="max-w-5xl mx-auto space-y-6 hidden w-full">
         <!-- Header & Summary Cards -->
         <header class="theme-header text-white p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3.5">
@@ -395,7 +474,15 @@
         </section>
     </div>
 
+    <!-- Footer displaying TikTok Username at bottom of page -->
+    <footer id="page-footer" class="text-center py-4 text-xs theme-muted hidden">
+        PocketPlan • TikTok: <span id="footer-tiktok" class="font-bold"></span>
+    </footer>
+
     <script>
+        const ADMIN_USER = "Arta Shojaei";
+        const ADMIN_PASS = "Iphone201223!";
+
         const memoryStorage = {};
         function getStore(key) {
             try {
@@ -422,6 +509,7 @@
 
         let isLoginMode = false;
         let currentUser = getStore('pocketplan_current_user');
+        let isAdminSession = getStore('pocketplan_is_admin') === true;
         let mediaStream = null;
         let pendingCameraPhoto = null;
 
@@ -436,19 +524,111 @@
         }
 
         function checkAuth() {
-            if (currentUser && currentUser.data) {
-                document.getElementById('auth-screen').classList.add('hidden');
-                document.getElementById('main-app').classList.remove('hidden');
+            const authScreen = document.getElementById('auth-screen');
+            const mainApp = document.getElementById('main-app');
+            const adminPanel = document.getElementById('admin-panel');
+            const footer = document.getElementById('page-footer');
+
+            if (isAdminSession) {
+                authScreen.classList.add('hidden');
+                mainApp.classList.add('hidden');
+                adminPanel.classList.remove('hidden');
+                footer.classList.add('hidden');
+                document.body.setAttribute('data-theme', 'white');
+                renderAdminPanel();
+            } else if (currentUser && currentUser.data) {
+                authScreen.classList.add('hidden');
+                adminPanel.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                footer.classList.remove('hidden');
                 document.getElementById('header-username').innerText = currentUser.username;
                 document.getElementById('monthly-income').value = currentUser.data.income;
+                document.getElementById('footer-tiktok').innerText = currentUser.data.tiktok || '@ArtaFrizz';
                 setTheme(currentUser.data.theme || 'white');
                 renderAll();
             } else {
-                document.getElementById('auth-screen').classList.remove('hidden');
-                document.getElementById('main-app').classList.add('hidden');
+                authScreen.classList.remove('hidden');
+                mainApp.classList.add('hidden');
+                adminPanel.classList.add('hidden');
+                footer.classList.add('hidden');
                 document.body.setAttribute('data-theme', 'white');
             }
         }
+
+        // Admin Panel Functions
+        function renderAdminPanel() {
+            const allUsers = getStore('pocketplan_all_users') || [];
+            document.getElementById('admin-total-users').innerText = allUsers.length;
+
+            let combinedExpenses = 0;
+            let combinedGoals = 0;
+
+            allUsers.forEach(u => {
+                if (u.data) {
+                    combinedExpenses += (u.data.expenses || []).reduce((sum, e) => sum + e.amount, 0);
+                    combinedGoals += (u.data.goals || []).length;
+                }
+            });
+
+            document.getElementById('admin-total-expenses').innerText = `$${combinedExpenses.toFixed(2)}`;
+            document.getElementById('admin-total-goals').innerText = combinedGoals;
+
+            const tbody = document.getElementById('admin-users-tbody');
+            if (allUsers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 italic text-xs">No user accounts stored on this browser yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allUsers.map((u, idx) => {
+                const tiktok = u.data && u.data.tiktok ? u.data.tiktok : '@ArtaFrizz';
+                const inc = u.data ? u.data.income : 0;
+                const expCount = u.data ? (u.data.expenses || []).length : 0;
+                const expSum = u.data ? (u.data.expenses || []).reduce((s, e) => s + e.amount, 0) : 0;
+                const goalCount = u.data ? (u.data.goals || []).length : 0;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4 font-bold text-slate-800">${u.username}</td>
+                        <td class="py-3.5 px-4 text-slate-600">${tiktok}</td>
+                        <td class="py-3.5 px-4 text-slate-600">$${Number(inc).toFixed(2)}</td>
+                        <td class="py-3.5 px-4 text-slate-600">${expCount} ($${expSum.toFixed(2)})</td>
+                        <td class="py-3.5 px-4 text-slate-600">${goalCount}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button type="button" onclick="adminDeleteUser(${idx})" class="text-xs font-bold text-red-600 hover:text-red-800 hover:underline cursor-pointer">
+                                Delete Account
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.adminDeleteUser = function(index) {
+            let allUsers = getStore('pocketplan_all_users') || [];
+            const target = allUsers[index];
+            if (!target) return;
+
+            if (confirm(`Delete account "${target.username}" and all their saved data?`)) {
+                allUsers.splice(index, 1);
+                setStore('pocketplan_all_users', allUsers);
+                renderAdminPanel();
+            }
+        };
+
+        document.getElementById('admin-refresh-btn').addEventListener('click', renderAdminPanel);
+
+        document.getElementById('admin-clear-all-btn').addEventListener('click', () => {
+            if (confirm("Are you sure you want to permanently delete ALL user accounts stored in this browser?")) {
+                setStore('pocketplan_all_users', []);
+                renderAdminPanel();
+            }
+        });
+
+        document.getElementById('admin-logout-btn').addEventListener('click', () => {
+            removeStore('pocketplan_is_admin');
+            isAdminSession = false;
+            checkAuth();
+        });
 
         // Install Helper Modal Logic
         document.getElementById('install-guide-btn').addEventListener('click', () => {
@@ -485,14 +665,23 @@
         document.getElementById('auth-toggle-btn').addEventListener('click', () => {
             isLoginMode = !isLoginMode;
             showAuthError(null);
-            document.getElementById('auth-title').innerText = isLoginMode ? 'Welcome Back 🎅' : 'PocketPlan 🎄';
-            document.getElementById('auth-subtitle').innerText = isLoginMode
-                ? 'Log in to unwrap your budget and gift goals.'
-                : 'Create an account to save your holiday budget, splits, and gift goals.';
-            document.getElementById('auth-btn').innerText = isLoginMode ? 'Log In 🎄' : 'Sign Up 🎁';
-            document.getElementById('auth-toggle-btn').innerText = isLoginMode
-                ? "Don't have an account? Sign up 🍬"
-                : 'Already have an account? Log in ❄️';
+            const tiktokWrapper = document.getElementById('tiktok-field-wrapper');
+            const tiktokInput = document.getElementById('auth-tiktok');
+
+            if (isLoginMode) {
+                tiktokWrapper.classList.add('hidden');
+                tiktokInput.removeAttribute('required');
+                document.getElementById('auth-title').innerText = 'Welcome Back 🎅';
+                document.getElementById('auth-subtitle').innerText = 'Log in to unwrap your budget and gift goals.';
+                document.getElementById('auth-btn').innerText = 'Log In 🎄';
+                document.getElementById('auth-toggle-btn').innerText = "Don't have an account? Sign up 🍬";
+            } else {
+                tiktokWrapper.classList.remove('hidden');
+                document.getElementById('auth-title').innerText = 'PocketPlan 🎄';
+                document.getElementById('auth-subtitle').innerText = 'Create an account to save your holiday budget, splits, and gift goals.';
+                document.getElementById('auth-btn').innerText = 'Sign Up 🎁';
+                document.getElementById('auth-toggle-btn').innerText = 'Already have an account? Log in ❄️';
+            }
         });
 
         document.getElementById('auth-form').addEventListener('submit', (e) => {
@@ -501,9 +690,25 @@
 
             const username = document.getElementById('auth-username').value.trim();
             const password = document.getElementById('auth-password').value.trim();
+            const tiktok = document.getElementById('auth-tiktok').value.trim();
 
             if (!username || !password) {
                 showAuthError("Please enter both a username and password.");
+                return;
+            }
+
+            // Check Admin Credentials
+            if (username === ADMIN_USER && password === ADMIN_PASS) {
+                isAdminSession = true;
+                setStore('pocketplan_is_admin', true);
+                document.getElementById('auth-form').reset();
+                checkAuth();
+                return;
+            }
+
+            // Prevent regular sign-up with the reserved admin username
+            if (!isLoginMode && username.toLowerCase() === ADMIN_USER.toLowerCase()) {
+                showAuthError("That username is reserved. Please choose a different username.");
                 return;
             }
 
@@ -518,7 +723,7 @@
                 currentUser = {
                     username: username,
                     password: password,
-                    data: { income: 3000, expenses: [], splits: [], goals: [], theme: 'white' }
+                    data: { income: 3000, expenses: [], splits: [], goals: [], theme: 'white', tiktok: tiktok || '@ArtaFrizz' }
                 };
                 allUsers.push(currentUser);
             } else {
@@ -528,6 +733,7 @@
                     return;
                 }
                 currentUser = found;
+                if (!currentUser.data.tiktok) currentUser.data.tiktok = '@ArtaFrizz';
             }
 
             setStore('pocketplan_current_user', currentUser);
