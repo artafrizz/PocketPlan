@@ -1,997 +1,572 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PocketPlan: Budget, Split & Goals</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        /* Theme Variables */
-        :root, [data-theme="white"] {
-            --bg-page: #f8fafc;
-            --bg-card: #ffffff;
-            --bg-subcard: #f8fafc;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --accent: #059669;
-            --accent-hover: #047857;
-            --header-bg: #059669;
-            --header-sub: #065f46;
+<script>
+    const ADMIN_USER = "Arta Shojaei";
+    const ADMIN_PASS = "Iphone201223!";
+
+    // Cloud-backed storage helper (syncs across devices using a free shared bin)
+    // To make it completely automatic, you can paste a free bin URL from npoint.io here:
+    const CLOUD_BIN_URL = ""; // e.g. "https://api.npoint.io/your-bin-id"
+
+    async function fetchCloudData() {
+        if (!CLOUD_BIN_URL) return null;
+        try {
+            const res = await fetch(CLOUD_BIN_URL);
+            if (res.ok) return await res.json();
+        } catch (e) {
+            console.warn("Cloud sync offline, falling back to local storage.");
         }
-        [data-theme="black"] {
-            --bg-page: #09090b;
-            --bg-card: #18181b;
-            --bg-subcard: #27272a;
-            --text-main: #f4f4f5;
-            --text-muted: #a1a1aa;
-            --border-color: #3f3f46;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --header-bg: #18181b;
-            --header-sub: #27272a;
-        }
-        [data-theme="blue"] {
-            --bg-page: #eff6ff;
-            --bg-card: #ffffff;
-            --bg-subcard: #eff6ff;
-            --text-main: #1e3a8a;
-            --text-muted: #3b82f6;
-            --border-color: #bfdbfe;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --header-bg: #2563eb;
-            --header-sub: #1d4ed8;
-        }
-        [data-theme="pink"] {
-            --bg-page: #fdf2f8;
-            --bg-card: #ffffff;
-            --bg-subcard: #fdf2f8;
-            --text-main: #831843;
-            --text-muted: #db2777;
-            --border-color: #fbcfe8;
-            --accent: #db2777;
-            --accent-hover: #be185d;
-            --header-bg: #db2777;
-            --header-sub: #be185d;
-        }
-        [data-theme="purple"] {
-            --bg-page: #faf5ff;
-            --bg-card: #ffffff;
-            --bg-subcard: #faf5ff;
-            --text-main: #4c1d95;
-            --text-muted: #7c3aed;
-            --border-color: #ddd6fe;
-            --accent: #7c3aed;
-            --accent-hover: #6d28d9;
-            --header-bg: #7c3aed;
-            --header-sub: #6d28d9;
-        }
+        return null;
+    }
 
-        body {
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            transition: background-color 0.25s, color 0.25s;
-        }
-        .theme-card {
-            background-color: var(--bg-card);
-            border-color: var(--border-color);
-        }
-        .theme-subcard {
-            background-color: var(--bg-subcard);
-            border-color: var(--border-color);
-        }
-        .theme-muted {
-            color: var(--text-muted);
-        }
-        .theme-header {
-            background-color: var(--header-bg);
-            border: 1px solid var(--border-color);
-        }
-        .theme-header-sub {
-            background-color: var(--header-sub);
-        }
-        .theme-btn {
-            background-color: var(--accent);
-            color: #ffffff;
-        }
-        .theme-btn:hover {
-            background-color: var(--accent-hover);
-        }
-        .theme-input {
-            background-color: var(--bg-card);
-            color: var(--text-main);
-            border-color: var(--border-color);
-        }
-
-        /* Christmas Auth Screen Styling */
-        .christmas-bg {
-            background: radial-gradient(circle at top, #14532d 0%, #052e16 55%, #450a0a 100%);
-        }
-        .candy-cane-border {
-            background: repeating-linear-gradient(
-                -45deg,
-                #dc2626,
-                #dc2626 14px,
-                #ffffff 14px,
-                #ffffff 28px,
-                #16a34a 28px,
-                #16a34a 34px,
-                #ffffff 34px,
-                #ffffff 48px
-            );
-            padding: 8px;
-        }
-        .gingerbread-frosting {
-            border-bottom: 4px dashed #fcd34d;
-        }
-    </style>
-</head>
-<body class="font-sans min-h-screen p-4 md:p-8 flex flex-col justify-between" data-theme="white">
-
-    <!-- CHRISTMAS AUTH SCREEN (Sign Up / Log In) -->
-    <div id="auth-screen" class="fixed inset-0 christmas-bg flex items-center justify-center p-4 z-50 overflow-y-auto">
-        <div class="candy-cane-border rounded-3xl max-w-md w-full shadow-2xl relative my-auto">
-            
-            <!-- Floating Holiday Decorations -->
-            <div class="absolute -top-5 -left-4 text-4xl select-none drop-shadow pointer-events-none">🍬</div>
-            <div class="absolute -top-5 -right-4 text-4xl select-none drop-shadow pointer-events-none">🎄</div>
-            <div class="absolute -bottom-5 -left-3 text-4xl select-none drop-shadow pointer-events-none">🍪</div>
-            <div class="absolute -bottom-5 -right-3 text-4xl select-none drop-shadow pointer-events-none">🎁</div>
-
-            <!-- Inner Gingerbread & Snow Card -->
-            <div class="bg-[#fffbeb] text-amber-950 rounded-2xl p-7 sm:p-8 relative overflow-hidden">
-                <!-- Decorative Holiday Banner -->
-                <div class="flex justify-between items-center text-lg mb-3 pb-2 gingerbread-frosting select-none">
-                    <span>❄️ 🍬 🎄</span>
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-red-700 bg-red-100 px-3 py-0.5 rounded-full border border-red-200">
-                        Holiday Edition
-                    </span>
-                    <span>🎄 🍪 ❄️</span>
-                </div>
-
-                <!-- Logo Header -->
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-12 h-12 rounded-2xl bg-white border-2 border-amber-300 shadow-md flex items-center justify-center overflow-hidden shrink-0 relative">
-                        <img src="https://i.imgur.com/your-image-url.png" alt="PocketPlan Logo" class="w-full h-full object-cover">
-                        <span class="absolute -bottom-1 -right-1 text-xs">🎅</span>
-                    </div>
-                    <div>
-                        <h2 id="auth-title" class="text-2xl font-extrabold text-red-700">PocketPlan 🎄</h2>
-                        <p class="text-[11px] font-semibold text-amber-800">Holiday Budget & Savings</p>
-                    </div>
-                </div>
-
-                <p id="auth-subtitle" class="text-sm text-amber-900/80 mb-5">Create an account to save your holiday budget, splits, and gift goals.</p>
-                
-                <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-red-100 border border-red-300 text-red-800 text-xs font-semibold"></div>
-
-                <form id="auth-form" class="space-y-4 relative z-10">
-                    <div>
-                        <label for="auth-username" class="block text-xs font-bold text-red-800 mb-1 uppercase">🍬 Username</label>
-                        <input type="text" id="auth-username" required autocomplete="username"
-                            class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none relative z-20" 
-                            placeholder="e.g. gingerbread_saver">
-                    </div>
-                    <div>
-                        <label for="auth-password" class="block text-xs font-bold text-red-800 mb-1 uppercase">🍪 Password</label>
-                        <input type="password" id="auth-password" required autocomplete="current-password"
-                            class="w-full px-4 py-2.5 bg-white border-2 border-amber-300 rounded-xl text-amber-950 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none relative z-20" 
-                            placeholder="••••••••">
-                    </div>
-
-                    <button type="submit" id="auth-btn" 
-                        class="w-full bg-gradient-to-r from-red-600 via-red-700 to-green-700 hover:from-red-700 hover:to-green-800 text-white font-bold py-3 rounded-xl shadow-lg border-2 border-white transition cursor-pointer relative z-20">
-                        Sign Up 🎁
-                    </button>
-                </form>
-
-                <div class="mt-5 text-center pt-3 border-t border-amber-200 relative z-10">
-                    <button type="button" id="auth-toggle-btn" class="text-sm text-green-800 hover:text-red-700 hover:underline font-bold cursor-pointer relative z-20">
-                        Already have an account? Log in ❄️
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- EXCLUSIVE ADMIN PANEL (Arta Shojaei) -->
-    <div id="admin-panel" class="max-w-5xl mx-auto space-y-6 hidden w-full">
-        <header class="bg-slate-900 text-white p-6 rounded-2xl shadow-xl border border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl shrink-0">
-                    🛡️
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-2xl font-bold">PocketPlan Admin Console</h1>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full">Super Admin</span>
-                    </div>
-                    <p class="text-slate-400 text-xs mt-0.5">Logged in as <strong>Arta Shojaei</strong> • Local Storage User Management</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <button type="button" id="admin-refresh-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
-                    🔄 Refresh Data
-                </button>
-                <button type="button" id="admin-logout-btn" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer shadow">
-                    Log Out
-                </button>
-            </div>
-        </header>
-
-        <!-- Admin Overview Metrics -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                <p class="text-xs font-bold text-slate-400 uppercase">Registered Users (This Browser)</p>
-                <p id="admin-total-users" class="text-3xl font-extrabold text-slate-800 mt-1">0</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                <p class="text-xs font-bold text-slate-400 uppercase">Combined User Expenses</p>
-                <p id="admin-total-expenses" class="text-3xl font-extrabold text-emerald-600 mt-1">$0.00</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                <p class="text-xs font-bold text-slate-400 uppercase">Total Active Savings Goals</p>
-                <p id="admin-total-goals" class="text-3xl font-extrabold text-indigo-600 mt-1">0</p>
-            </div>
-        </div>
-
-        <!-- Registered Users Table -->
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Registered Accounts</h2>
-                    <p class="text-xs text-slate-500">View account activity or delete user profiles stored on this device.</p>
-                </div>
-                <button type="button" id="admin-clear-all-btn" class="text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
-                    ⚠️ Wipe All User Data
-                </button>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-xs uppercase text-slate-400 bg-slate-50">
-                            <th class="py-3 px-4 rounded-tl-xl">Username</th>
-                            <th class="py-3 px-4">TikTok</th>
-                            <th class="py-3 px-4">Income</th>
-                            <th class="py-3 px-4">Expenses</th>
-                            <th class="py-3 px-4">Goals</th>
-                            <th class="py-3 px-4 text-right rounded-tr-xl">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="admin-users-tbody" class="divide-y divide-slate-100">
-                        <!-- Populated via JS -->
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </div>
-
-    <!-- PWA INSTALL GUIDE MODAL -->
-    <div id="pwa-install-modal" class="fixed inset-0 bg-black/75 hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-white text-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-            <h3 class="text-lg font-bold mb-1">Add PocketPlan to Home Screen 📱</h3>
-            <p class="text-xs text-slate-600 mb-4">Follow these quick steps so PocketPlan works like a regular app on your phone:</p>
-            
-            <div id="pwa-instructions" class="space-y-2 text-xs text-slate-700 bg-slate-50 p-4 rounded-xl border mb-5">
-                <!-- Dynamically filled -->
-            </div>
-
-            <div class="flex justify-end">
-                <button type="button" id="close-install-modal-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm shadow cursor-pointer">Got it!</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- CAMERA MODAL FOR SAVINGS GOAL PHOTO -->
-    <div id="camera-modal" class="fixed inset-0 bg-black/75 hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-white text-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <h3 class="text-lg font-bold mb-1">Snap Goal Photo 📸</h3>
-            <p class="text-xs text-slate-500 mb-4">Take a picture of what you're saving up for!</p>
-            
-            <div class="relative bg-black rounded-xl overflow-hidden aspect-video mb-4 flex items-center justify-center">
-                <video id="camera-preview" autoplay playsinline class="w-full h-full object-cover"></video>
-                <canvas id="snapshot-canvas" class="hidden"></canvas>
-            </div>
-
-            <div class="flex justify-end gap-3">
-                <button type="button" id="cancel-camera-btn" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-medium text-sm cursor-pointer">Cancel</button>
-                <button type="button" id="capture-photo-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium text-sm shadow cursor-pointer">Capture Photo</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MAIN APP WRAPPER -->
-    <div id="main-app" class="max-w-5xl mx-auto space-y-6 hidden w-full">
-        <!-- Header & Summary Cards -->
-        <header class="theme-header text-white p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center overflow-hidden shadow-inner shrink-0 border border-white/30">
-                    <img src="https://i.imgur.com/your-image-url.png" alt="Logo" class="w-full h-full object-cover">
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold"><span id="header-username">User</span>'s PocketPlan</h1>
-                    <p class="text-white/80 text-xs mt-0.5">Track spending, split bills, and reach your savings goals.</p>
-                </div>
-            </div>
-            
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <!-- Add to Home Screen Helper Button -->
-                <button type="button" id="install-guide-btn" class="flex items-center gap-1.5 bg-white text-emerald-800 hover:bg-emerald-50 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer">
-                    📱 Add to Home Screen
-                </button>
-
-                <!-- Theme Picker -->
-                <div class="flex items-center gap-1.5 theme-header-sub px-3 py-2 rounded-xl">
-                    <span class="text-xs font-semibold uppercase tracking-wide text-white/90 mr-1">Theme:</span>
-                    <button type="button" data-set-theme="white" title="White" class="w-5 h-5 rounded-full bg-white border-2 border-slate-300 hover:scale-110 transition cursor-pointer"></button>
-                    <button type="button" data-set-theme="black" title="Black" class="w-5 h-5 rounded-full bg-zinc-900 border-2 border-zinc-500 hover:scale-110 transition cursor-pointer"></button>
-                    <button type="button" data-set-theme="blue" title="Blue" class="w-5 h-5 rounded-full bg-blue-500 border-2 border-white hover:scale-110 transition cursor-pointer"></button>
-                    <button type="button" data-set-theme="pink" title="Pink" class="w-5 h-5 rounded-full bg-pink-500 border-2 border-white hover:scale-110 transition cursor-pointer"></button>
-                    <button type="button" data-set-theme="purple" title="Purple" class="w-5 h-5 rounded-full bg-purple-500 border-2 border-white hover:scale-110 transition cursor-pointer"></button>
-                </div>
-
-                <!-- Income Input -->
-                <div class="flex items-center gap-2 theme-header-sub px-4 py-2 rounded-xl">
-                    <label for="monthly-income" class="text-xs font-semibold uppercase tracking-wide text-white/90">Income ($):</label>
-                    <input type="number" id="monthly-income" value="3000" min="0" step="50"
-                        class="w-24 px-2 py-1 rounded-lg bg-white text-slate-900 font-bold text-sm focus:outline-none">
-                </div>
-
-                <button type="button" id="logout-btn" class="bg-black/30 hover:bg-black/50 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
-                    Log Out
-                </button>
-            </div>
-        </header>
-
-        <!-- Overview Metrics -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="theme-card p-4 rounded-2xl shadow-sm border">
-                <p class="text-xs font-semibold theme-muted uppercase">Total Expenses</p>
-                <p id="total-expenses-display" class="text-2xl font-bold mt-1">$0.00</p>
-            </div>
-            <div class="theme-card p-4 rounded-2xl shadow-sm border">
-                <p class="text-xs font-semibold theme-muted uppercase">Remaining Budget</p>
-                <p id="remaining-budget-display" class="text-2xl font-bold text-emerald-500 mt-1">$3,000.00</p>
-            </div>
-            <div class="theme-card p-4 rounded-2xl shadow-sm border">
-                <p class="text-xs font-semibold theme-muted uppercase">Friends Owe You</p>
-                <p id="total-owed-display" class="text-2xl font-bold text-indigo-500 mt-1">$0.00</p>
-            </div>
-        </div>
-
-        <!-- Main 2-Column Workspace -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            <!-- SECTION 1: PERSONAL BUDGET & EXPENSE LOG -->
-            <section class="theme-card p-6 rounded-2xl shadow-sm border flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-bold mb-1">1. Personal Budget & Expenses</h2>
-                    <p class="text-xs theme-muted mb-4">Log your daily spending by category.</p>
-
-                    <form id="expense-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-                        <input type="text" id="exp-name" placeholder="Item (e.g. Groceries)" required
-                            class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                        <select id="exp-category" class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                            <option value="Food & Dining">Food & Dining</option>
-                            <option value="Housing & Bills">Housing & Bills</option>
-                            <option value="Transport">Transport</option>
-                            <option value="Fun & Shopping">Fun & Shopping</option>
-                        </select>
-                        <div class="flex gap-2">
-                            <input type="number" id="exp-amount" placeholder="$ Amount" min="0.01" step="0.01" required
-                                class="theme-input w-full px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                            <button type="submit" class="theme-btn px-4 py-2 rounded-xl text-sm font-semibold transition shrink-0 cursor-pointer">Add</button>
-                        </div>
-                    </form>
-
-                    <!-- Expense List -->
-                    <div id="expense-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                        <p class="text-xs theme-muted italic">No expenses added yet.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 2: GROUP EXPENSE SPLITTER -->
-            <section class="theme-card p-6 rounded-2xl shadow-sm border flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-bold mb-1">2. Expense Splitter</h2>
-                    <p class="text-xs theme-muted mb-4">Split a shared bill equally and track who owes you.</p>
-
-                    <form id="split-form" class="space-y-2 mb-4">
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="split-title" placeholder="Bill (e.g. Pizza Night)" required
-                                class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                            <input type="number" id="split-total" placeholder="Total Bill ($)" min="0.01" step="0.01" required
-                                class="theme-input px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="text" id="split-friends" placeholder="Friends' names (comma separated)" required
-                                class="theme-input w-full px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                            <button type="submit" class="theme-btn px-4 py-2 rounded-xl text-sm font-semibold transition shrink-0 cursor-pointer">Split</button>
-                        </div>
-                    </form>
-
-                    <!-- Split Bills List -->
-                    <div id="split-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                        <p class="text-xs theme-muted italic">No shared bills yet.</p>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-
-        <!-- SECTION 3: SAVINGS GOALS TRACKER WITH PHOTO & PROGRESS BAR -->
-        <section class="theme-card p-6 rounded-2xl shadow-sm border">
-            <div class="mb-5">
-                <h2 class="text-lg font-bold">3. Savings Goals</h2>
-                <p class="text-xs theme-muted mb-4">Add what you're saving for, attach a photo via URL or camera, and track your progress bar.</p>
-
-                <form id="goal-form" class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
-                    <input type="text" id="goal-name" placeholder="Goal name (e.g. Headphones)" required
-                        class="theme-input md:col-span-3 px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                    
-                    <input type="number" id="goal-target" placeholder="Target ($)" min="1" step="1" required
-                        class="theme-input md:col-span-2 px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                    
-                    <div class="md:col-span-5 flex gap-2">
-                        <input type="text" id="goal-image-url" placeholder="Paste image URL or take photo →"
-                            class="theme-input w-full px-3 py-2 border rounded-xl text-sm focus:outline-none">
-                        <button type="button" id="open-camera-btn" title="Take Photo with Camera"
-                            class="theme-subcard border px-3 py-2 rounded-xl text-sm font-semibold hover:opacity-80 transition shrink-0 flex items-center gap-1 cursor-pointer">
-                            📸 <span class="hidden sm:inline text-xs">Camera</span>
-                        </button>
-                    </div>
-
-                    <button type="submit" class="theme-btn md:col-span-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer">
-                        + New Goal
-                    </button>
-                </form>
-
-                <!-- Preview badge if camera photo was snapped -->
-                <div id="captured-preview-bar" class="hidden mt-3 flex items-center gap-3 p-2 rounded-xl theme-subcard border w-fit">
-                    <img id="captured-thumb" src="" alt="Preview" class="w-10 h-10 object-cover rounded-lg border">
-                    <span class="text-xs font-medium">Camera photo ready!</span>
-                    <button type="button" id="clear-photo-btn" class="text-xs text-red-500 font-bold hover:underline cursor-pointer">Remove</button>
-                </div>
-            </div>
-
-            <div id="goals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <p class="text-xs theme-muted italic col-span-full">No savings goals created yet.</p>
-            </div>
-        </section>
-    </div>
-
-    <!-- Footer displaying TikTok Username at bottom of page -->
-    <footer id="page-footer" class="text-center py-4 text-xs theme-muted hidden">
-        PocketPlan • TikTok: <span id="footer-tiktok" class="font-bold">@ArtaFrizz</span>
-    </footer>
-
-    <script>
-        const ADMIN_USER = "Arta Shojaei";
-        const ADMIN_PASS = "Iphone201223!";
-
-        const memoryStorage = {};
-        function getStore(key) {
-            try {
-                const val = localStorage.getItem(key);
-                return val ? JSON.parse(val) : null;
-            } catch (e) {
-                return memoryStorage[key] || null;
-            }
-        }
-        function setStore(key, value) {
-            try {
-                localStorage.setItem(key, JSON.stringify(value));
-            } catch (e) {
-                memoryStorage[key] = value;
-            }
-        }
-        function removeStore(key) {
-            try {
-                localStorage.removeItem(key);
-            } catch (e) {
-                delete memoryStorage[key];
-            }
-        }
-
-        let isLoginMode = false;
-        let currentUser = getStore('pocketplan_current_user');
-        let isAdminSession = getStore('pocketplan_is_admin') === true;
-        let mediaStream = null;
-        let pendingCameraPhoto = null;
-
-        function showAuthError(msg) {
-            const errBox = document.getElementById('auth-error');
-            if (msg) {
-                errBox.innerText = msg;
-                errBox.classList.remove('hidden');
-            } else {
-                errBox.classList.add('hidden');
-            }
-        }
-
-        function checkAuth() {
-            const authScreen = document.getElementById('auth-screen');
-            const mainApp = document.getElementById('main-app');
-            const adminPanel = document.getElementById('admin-panel');
-            const footer = document.getElementById('page-footer');
-
-            if (isAdminSession) {
-                authScreen.classList.add('hidden');
-                mainApp.classList.add('hidden');
-                adminPanel.classList.remove('hidden');
-                footer.classList.add('hidden');
-                document.body.setAttribute('data-theme', 'white');
-                renderAdminPanel();
-            } else if (currentUser && currentUser.data) {
-                authScreen.classList.add('hidden');
-                adminPanel.classList.add('hidden');
-                mainApp.classList.remove('hidden');
-                footer.classList.remove('hidden');
-                document.getElementById('header-username').innerText = currentUser.username;
-                document.getElementById('monthly-income').value = currentUser.data.income;
-                document.getElementById('footer-tiktok').innerText = '@ArtaFrizz';
-                setTheme(currentUser.data.theme || 'white');
-                renderAll();
-            } else {
-                authScreen.classList.remove('hidden');
-                mainApp.classList.add('hidden');
-                adminPanel.classList.add('hidden');
-                footer.classList.add('hidden');
-                document.body.setAttribute('data-theme', 'white');
-            }
-        }
-
-        // Admin Panel Functions
-        function renderAdminPanel() {
-            const allUsers = getStore('pocketplan_all_users') || [];
-            document.getElementById('admin-total-users').innerText = allUsers.length;
-
-            let combinedExpenses = 0;
-            let combinedGoals = 0;
-
-            allUsers.forEach(u => {
-                if (u.data) {
-                    combinedExpenses += (u.data.expenses || []).reduce((sum, e) => sum + e.amount, 0);
-                    combinedGoals += (u.data.goals || []).length;
-                }
+    async function saveCloudData(data) {
+        if (!CLOUD_BIN_URL) return;
+        try {
+            await fetch(CLOUD_BIN_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
             });
+        } catch (e) {
+            console.warn("Could not push to cloud storage.");
+        }
+    }
 
-            document.getElementById('admin-total-expenses').innerText = `$${combinedExpenses.toFixed(2)}`;
-            document.getElementById('admin-total-goals').innerText = combinedGoals;
+    const memoryStorage = {};
+    async function getStore(key) {
+        // Try cloud first if available
+        const cloudData = await fetchCloudData();
+        if (cloudData && cloudData[key]) {
+            return cloudData[key];
+        }
+        // Fallback to localStorage
+        try {
+            const val = localStorage.getItem(key);
+            return val ? JSON.parse(val) : null;
+        } catch (e) {
+            return memoryStorage[key] || null;
+        }
+    }
 
-            const tbody = document.getElementById('admin-users-tbody');
-            if (allUsers.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 italic text-xs">No user accounts stored on this browser yet.</td></tr>`;
+    async function setStore(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            memoryStorage[key] = value;
+        }
+        // Sync to cloud if configured
+        const allCurrent = {
+            pocketplan_current_user: JSON.parse(localStorage.getItem('pocketplan_current_user') || 'null'),
+            pocketplan_all_users: JSON.parse(localStorage.getItem('pocketplan_all_users') || '[]'),
+            pocketplan_is_admin: localStorage.getItem('pocketplan_is_admin') === 'true'
+        };
+        await saveCloudData(allCurrent);
+    }
+
+    function removeStore(key) {
+        try {
+            localStorage.removeItem(key);
+        } catch (e) {
+            delete memoryStorage[key];
+        }
+    }
+
+    let isLoginMode = false;
+    let currentUser = null;
+    let isAdminSession = false;
+    let mediaStream = null;
+    let pendingCameraPhoto = null;
+
+    async function initApp() {
+        currentUser = await getStore('pocketplan_current_user');
+        isAdminSession = (await getStore('pocketplan_is_admin')) === true;
+        checkAuth();
+    }
+
+    function showAuthError(msg) {
+        const errBox = document.getElementById('auth-error');
+        if (msg) {
+            errBox.innerText = msg;
+            errBox.classList.remove('hidden');
+        } else {
+            errBox.classList.add('hidden');
+        }
+    }
+
+    function checkAuth() {
+        const authScreen = document.getElementById('auth-screen');
+        const mainApp = document.getElementById('main-app');
+        const adminPanel = document.getElementById('admin-panel');
+        const footer = document.getElementById('page-footer');
+
+        if (isAdminSession) {
+            authScreen.classList.add('hidden');
+            mainApp.classList.add('hidden');
+            adminPanel.classList.remove('hidden');
+            footer.classList.add('hidden');
+            document.body.setAttribute('data-theme', 'white');
+            renderAdminPanel();
+        } else if (currentUser && currentUser.data) {
+            authScreen.classList.add('hidden');
+            adminPanel.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            footer.classList.remove('hidden');
+            document.getElementById('header-username').innerText = currentUser.username;
+            document.getElementById('monthly-income').value = currentUser.data.income;
+            document.getElementById('footer-tiktok').innerText = '@ArtaFrizz';
+            setTheme(currentUser.data.theme || 'white');
+            renderAll();
+        } else {
+            authScreen.classList.remove('hidden');
+            mainApp.classList.add('hidden');
+            adminPanel.classList.add('hidden');
+            footer.classList.add('hidden');
+            document.body.setAttribute('data-theme', 'white');
+        }
+    }
+
+    // Admin Panel Functions
+    async function renderAdminPanel() {
+        const allUsers = (await getStore('pocketplan_all_users')) || [];
+        document.getElementById('admin-total-users').innerText = allUsers.length;
+
+        let combinedExpenses = 0;
+        let combinedGoals = 0;
+
+        allUsers.forEach(u => {
+            if (u.data) {
+                combinedExpenses += (u.data.expenses || []).reduce((sum, e) => sum + e.amount, 0);
+                combinedGoals += (u.data.goals || []).length;
+            }
+        });
+
+        document.getElementById('admin-total-expenses').innerText = `$${combinedExpenses.toFixed(2)}`;
+        document.getElementById('admin-total-goals').innerText = combinedGoals;
+
+        const tbody = document.getElementById('admin-users-tbody');
+        if (allUsers.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 italic text-xs">No user accounts stored yet.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = allUsers.map((u, idx) => {
+            const inc = u.data ? u.data.income : 0;
+            const expCount = u.data ? (u.data.expenses || []).length : 0;
+            const expSum = u.data ? (u.data.expenses || []).reduce((s, e) => s + e.amount, 0) : 0;
+            const goalCount = u.data ? (u.data.goals || []).length : 0;
+
+            return `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3.5 px-4 font-bold text-slate-800">${u.username}</td>
+                    <td class="py-3.5 px-4 text-slate-600">@ArtaFrizz</td>
+                    <td class="py-3.5 px-4 text-slate-600">$${Number(inc).toFixed(2)}</td>
+                    <td class="py-3.5 px-4 text-slate-600">${expCount} ($${expSum.toFixed(2)})</td>
+                    <td class="py-3.5 px-4 text-slate-600">${goalCount}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button type="button" onclick="adminDeleteUser(${idx})" class="text-xs font-bold text-red-600 hover:text-red-800 hover:underline cursor-pointer">
+                            Delete Account
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    window.adminDeleteUser = async function(index) {
+        let allUsers = (await getStore('pocketplan_all_users')) || [];
+        const target = allUsers[index];
+        if (!target) return;
+
+        if (confirm(`Delete account "${target.username}" and all their saved data?`)) {
+            allUsers.splice(index, 1);
+            await setStore('pocketplan_all_users', allUsers);
+            renderAdminPanel();
+        }
+    };
+
+    document.getElementById('admin-refresh-btn').addEventListener('click', renderAdminPanel);
+
+    document.getElementById('admin-clear-all-btn').addEventListener('click', async () => {
+        if (confirm("Are you sure you want to permanently delete ALL user accounts?")) {
+            await setStore('pocketplan_all_users', []);
+            renderAdminPanel();
+        }
+    });
+
+    document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+        await removeStore('pocketplan_is_admin');
+        isAdminSession = false;
+        checkAuth();
+    });
+
+    // Install Helper Modal Logic
+    document.getElementById('install-guide-btn').addEventListener('click', () => {
+        const modal = document.getElementById('pwa-install-modal');
+        const instructions = document.getElementById('pwa-instructions');
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+            instructions.innerHTML = `
+                <p class="font-bold text-slate-900 mb-1">For iPhone & iPad (Safari):</p>
+                <ol class="list-decimal pl-4 space-y-1.5">
+                    <li>Tap the <strong>Share</strong> button <span class="text-base">⎋</span> at the bottom of your browser.</li>
+                    <li>Scroll down and tap <strong>"Add to Home Screen"</strong> ➕.</li>
+                    <li>Tap <strong>Add</strong> in the top right corner!</li>
+                </ol>
+            `;
+        } else {
+            instructions.innerHTML = `
+                <p class="font-bold text-slate-900 mb-1">For Android & Desktop (Chrome/Edge):</p>
+                <ol class="list-decimal pl-4 space-y-1.5">
+                    <li>Tap the <strong>three dots menu</strong> ⋮ in the top right corner.</li>
+                    <li>Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</li>
+                    <li>Confirm by tapping <strong>Install</strong>.</li>
+                </ol>
+            `;
+        }
+        modal.classList.remove('hidden');
+    });
+
+    document.getElementById('close-install-modal-btn').addEventListener('click', () => {
+        document.getElementById('pwa-install-modal').classList.add('hidden');
+    });
+
+    document.getElementById('auth-toggle-btn').addEventListener('click', () => {
+        isLoginMode = !isLoginMode;
+        showAuthError(null);
+
+        if (isLoginMode) {
+            document.getElementById('auth-title').innerText = 'Welcome Back 🎅';
+            document.getElementById('auth-subtitle').innerText = 'Log in to unwrap your budget and gift goals.';
+            document.getElementById('auth-btn').innerText = 'Log In 🎄';
+            document.getElementById('auth-toggle-btn').innerText = "Don't have an account? Sign up 🍬";
+        } else {
+            document.getElementById('auth-title').innerText = 'PocketPlan 🎄';
+            document.getElementById('auth-subtitle').innerText = 'Create an account to save your holiday budget, splits, and gift goals.';
+            document.getElementById('auth-btn').innerText = 'Sign Up 🎁';
+            document.getElementById('auth-toggle-btn').innerText = 'Already have an account? Log in ❄️';
+        }
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAuthError(null);
+
+        const username = document.getElementById('auth-username').value.trim();
+        const password = document.getElementById('auth-password').value.trim();
+
+        if (!username || !password) {
+            showAuthError("Please enter both a username and password.");
+            return;
+        }
+
+        if (username === ADMIN_USER && password === ADMIN_PASS) {
+            isAdminSession = true;
+            await setStore('pocketplan_is_admin', true);
+            document.getElementById('auth-form').reset();
+            checkAuth();
+            return;
+        }
+
+        if (!isLoginMode && username.toLowerCase() === ADMIN_USER.toLowerCase()) {
+            showAuthError("That username is reserved. Please choose a different username.");
+            return;
+        }
+
+        let allUsers = (await getStore('pocketplan_all_users')) || [];
+
+        if (!isLoginMode) {
+            const exists = allUsers.some(u => u.username.toLowerCase() === username.toLowerCase());
+            if (exists) {
+                showAuthError("That username is already taken! Click 'Log in' below instead.");
                 return;
             }
+            currentUser = {
+                username: username,
+                password: password,
+                data: { income: 3000, expenses: [], splits: [], goals: [], theme: 'white', tiktok: '@ArtaFrizz' }
+            };
+            allUsers.push(currentUser);
+        } else {
+            const found = allUsers.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+            if (!found) {
+                showAuthError("Invalid username or password. Double-check your spelling or sign up!");
+                return;
+            }
+            currentUser = found;
+            if (!currentUser.data.tiktok) currentUser.data.tiktok = '@ArtaFrizz';
+        }
 
-            tbody.innerHTML = allUsers.map((u, idx) => {
-                const inc = u.data ? u.data.income : 0;
-                const expCount = u.data ? (u.data.expenses || []).length : 0;
-                const expSum = u.data ? (u.data.expenses || []).reduce((s, e) => s + e.amount, 0) : 0;
-                const goalCount = u.data ? (u.data.goals || []).length : 0;
+        await setStore('pocketplan_current_user', currentUser);
+        await setStore('pocketplan_all_users', allUsers);
+        document.getElementById('auth-form').reset();
+        checkAuth();
+    });
 
-                return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-3.5 px-4 font-bold text-slate-800">${u.username}</td>
-                        <td class="py-3.5 px-4 text-slate-600">@ArtaFrizz</td>
-                        <td class="py-3.5 px-4 text-slate-600">$${Number(inc).toFixed(2)}</td>
-                        <td class="py-3.5 px-4 text-slate-600">${expCount} ($${expSum.toFixed(2)})</td>
-                        <td class="py-3.5 px-4 text-slate-600">${goalCount}</td>
-                        <td class="py-3.5 px-4 text-right">
-                            <button type="button" onclick="adminDeleteUser(${idx})" class="text-xs font-bold text-red-600 hover:text-red-800 hover:underline cursor-pointer">
-                                Delete Account
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+        await removeStore('pocketplan_current_user');
+        currentUser = null;
+        checkAuth();
+    });
+
+    function setTheme(themeName) {
+        document.body.setAttribute('data-theme', themeName);
+        if (currentUser) {
+            currentUser.data.theme = themeName;
+            saveState(false);
+        }
+    }
+
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            setTheme(btn.getAttribute('data-set-theme'));
+        });
+    });
+
+    async function saveState(shouldRender = true) {
+        if (!currentUser) return;
+        await setStore('pocketplan_current_user', currentUser);
+        let allUsers = (await getStore('pocketplan_all_users')) || [];
+        allUsers = allUsers.map(u => u.username === currentUser.username ? currentUser : u);
+        await setStore('pocketplan_all_users', allUsers);
+        if (shouldRender) renderAll();
+    }
+
+    document.getElementById('monthly-income').addEventListener('input', (e) => {
+        if (!currentUser) return;
+        currentUser.data.income = parseFloat(e.target.value) || 0;
+        saveState();
+    });
+
+    document.getElementById('open-camera-btn').addEventListener('click', async () => {
+        document.getElementById('camera-modal').classList.remove('hidden');
+        try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            document.getElementById('camera-preview').srcObject = mediaStream;
+        } catch (err) {
+            alert("Could not access camera. Please check browser permissions or paste an image URL instead.");
+            closeCameraModal();
+        }
+    });
+
+    function closeCameraModal() {
+        document.getElementById('camera-modal').classList.add('hidden');
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+    }
+
+    document.getElementById('cancel-camera-btn').addEventListener('click', closeCameraModal);
+
+    document.getElementById('capture-photo-btn').addEventListener('click', () => {
+        const video = document.getElementById('camera-preview');
+        const canvas = document.getElementById('snapshot-canvas');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        pendingCameraPhoto = canvas.toDataURL('image/jpeg', 0.7);
+        document.getElementById('captured-thumb').src = pendingCameraPhoto;
+        document.getElementById('captured-preview-bar').classList.remove('hidden');
+        document.getElementById('goal-image-url').value = '';
+        closeCameraModal();
+    });
+
+    function clearCapturedPhoto() {
+        pendingCameraPhoto = null;
+        document.getElementById('captured-preview-bar').classList.add('hidden');
+    }
+    document.getElementById('clear-photo-btn').addEventListener('click', clearCapturedPhoto);
+
+    document.getElementById('expense-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('exp-name').value.trim();
+        const category = document.getElementById('exp-category').value;
+        const amount = parseFloat(document.getElementById('exp-amount').value);
+
+        currentUser.data.expenses.unshift({ id: Date.now(), name, category, amount });
+        e.target.reset();
+        saveState();
+    });
+
+    window.deleteExpense = function(id) {
+        currentUser.data.expenses = currentUser.data.expenses.filter(item => item.id !== id);
+        saveState();
+    };
+
+    document.getElementById('split-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('split-title').value.trim();
+        const total = parseFloat(document.getElementById('split-total').value);
+        const friendsRaw = document.getElementById('split-friends').value.split(',').map(f => f.trim()).filter(Boolean);
+
+        if (friendsRaw.length === 0) return;
+
+        const totalPeople = friendsRaw.length + 1;
+        const perPerson = total / totalPeople;
+
+        const participants = friendsRaw.map(friend => ({
+            name: friend,
+            owed: perPerson,
+            settled: false
+        }));
+
+        currentUser.data.splits.unshift({ id: Date.now(), title, total, perPerson, participants });
+        e.target.reset();
+        saveState();
+    });
+
+    window.toggleSettle = function(splitId, friendIndex) {
+        const split = currentUser.data.splits.find(s => s.id === splitId);
+        if (split && split.participants[friendIndex]) {
+            split.participants[friendIndex].settled = !split.participants[friendIndex].settled;
+            saveState();
+        }
+    };
+
+    window.deleteSplit = function(id) {
+        currentUser.data.splits = currentUser.data.splits.filter(s => s.id !== id);
+        saveState();
+    };
+
+    document.getElementById('goal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('goal-name').value.trim();
+        const target = parseFloat(document.getElementById('goal-target').value);
+        const urlInput = document.getElementById('goal-image-url').value.trim();
+
+        const image = pendingCameraPhoto || urlInput || 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&auto=format&fit=crop&q=60';
+
+        currentUser.data.goals.push({
+            id: Date.now(),
+            name,
+            target,
+            saved: 0,
+            image
+        });
+
+        e.target.reset();
+        clearCapturedPhoto();
+        saveState();
+    });
+
+    window.addDeposit = function(goalId) {
+        const amountStr = prompt("How much would you like to add to this goal ($)?", "25");
+        const amount = parseFloat(amountStr);
+        if (isNaN(amount) || amount <= 0) return;
+
+        const goal = currentUser.data.goals.find(g => g.id === goalId);
+        if (goal) {
+            goal.saved += amount;
+            saveState();
+        }
+    };
+
+    window.deleteGoal = function(goalId) {
+        currentUser.data.goals = currentUser.data.goals.filter(g => g.id !== goalId);
+        saveState();
+    };
+
+    function renderAll() {
+        if (!currentUser) return;
+        const state = currentUser.data;
+
+        const totalExpenses = state.expenses.reduce((sum, item) => sum + item.amount, 0);
+        const remaining = state.income - totalExpenses;
+        const totalOwed = state.splits.reduce((sum, split) => {
+            const unsettled = split.participants.filter(p => !p.settled).reduce((s, p) => s + p.owed, 0);
+            return sum + unsettled;
+        }, 0);
+
+        document.getElementById('total-expenses-display').innerText = `$${totalExpenses.toFixed(2)}`;
+        const remEl = document.getElementById('remaining-budget-display');
+        remEl.innerText = `$${remaining.toFixed(2)}`;
+        remEl.className = `text-2xl font-bold mt-1 ${remaining >= 0 ? 'text-emerald-500' : 'text-red-500'}`;
+        document.getElementById('total-owed-display').innerText = `$${totalOwed.toFixed(2)}`;
+
+        const expList = document.getElementById('expense-list');
+        if (state.expenses.length === 0) {
+            expList.innerHTML = '<p class="text-xs theme-muted italic">No expenses added yet.</p>';
+        } else {
+            expList.innerHTML = state.expenses.map(exp => `
+                <div class="theme-subcard flex justify-between items-center p-3 rounded-xl border text-sm">
+                    <div>
+                        <p class="font-semibold">${exp.name}</p>
+                        <span class="text-[11px] px-2 py-0.5 bg-emerald-500/15 text-emerald-600 rounded-full font-medium">${exp.category}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold">-$${exp.amount.toFixed(2)}</span>
+                        <button type="button" onclick="deleteExpense(${exp.id})" class="theme-muted hover:text-red-500 text-xs font-bold cursor-pointer">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        const splitList = document.getElementById('split-list');
+        if (state.splits.length === 0) {
+            splitList.innerHTML = '<p class="text-xs theme-muted italic">No shared bills yet.</p>';
+        } else {
+            splitList.innerHTML = state.splits.map(split => `
+                <div class="theme-subcard p-3 rounded-xl border text-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <p class="font-bold">${split.title} <span class="text-xs font-normal theme-muted">(Total: $${split.total.toFixed(2)})</span></p>
+                        <button type="button" onclick="deleteSplit(${split.id})" class="theme-muted hover:text-red-500 text-xs font-bold cursor-pointer">✕</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${split.participants.map((p, idx) => `
+                            <button type="button" onclick="toggleSettle(${split.id}, ${idx})" 
+                                class="text-xs px-2.5 py-1 rounded-lg border transition cursor-pointer ${p.settled ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 line-through' : 'theme-card hover:opacity-80'}">
+                                ${p.name}: $${p.owed.toFixed(2)} ${p.settled ? '✓' : ''}
                             </button>
-                        </td>
-                    </tr>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        const goalsGrid = document.getElementById('goals-grid');
+        if (state.goals.length === 0) {
+            goalsGrid.innerHTML = '<p class="text-xs theme-muted italic col-span-full">No savings goals created yet.</p>';
+        } else {
+            goalsGrid.innerHTML = state.goals.map(goal => {
+                const pct = Math.min(100, Math.round((goal.saved / goal.target) * 100));
+                const isComplete = pct >= 100;
+                const fallbackImg = 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&auto=format&fit=crop&q=60';
+                return `
+                    <div class="theme-subcard rounded-2xl border overflow-hidden flex flex-col justify-between shadow-sm">
+                        <div class="relative h-40 w-full bg-slate-200 overflow-hidden">
+                            <img src="${goal.image || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${goal.name}" class="w-full h-full object-cover">
+                            <button type="button" onclick="deleteGoal(${goal.id})" title="Delete Goal"
+                                class="absolute top-2 right-2 bg-black/60 hover:bg-red-600 text-white w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition cursor-pointer">
+                                ✕
+                            </button>
+                            ${isComplete ? '<span class="absolute bottom-2 left-2 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">Goal Reached! 🎉</span>' : ''}
+                        </div>
+
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <h3 class="font-bold text-base truncate">${goal.name}</h3>
+                                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${isComplete ? 'bg-emerald-500/20 text-emerald-600' : 'bg-indigo-500/15 text-indigo-600'}">
+                                        ${pct}%
+                                    </span>
+                                </div>
+                                <p class="text-xs theme-muted mb-2.5">$${goal.saved.toFixed(2)} of $${goal.target.toFixed(2)}</p>
+                                
+                                <div class="w-full bg-slate-300/40 h-3 rounded-full overflow-hidden mb-4">
+                                    <div class="${isComplete ? 'bg-emerald-500' : 'theme-btn'} h-full transition-all duration-300" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="addDeposit(${goal.id})" class="theme-card w-full py-2 border font-semibold rounded-xl text-xs hover:opacity-80 transition cursor-pointer">
+                                + Add Savings
+                            </button>
+                        </div>
+                    </div>
                 `;
             }).join('');
         }
+    }
 
-        window.adminDeleteUser = function(index) {
-            let allUsers = getStore('pocketplan_all_users') || [];
-            const target = allUsers[index];
-            if (!target) return;
-
-            if (confirm(`Delete account "${target.username}" and all their saved data?`)) {
-                allUsers.splice(index, 1);
-                setStore('pocketplan_all_users', allUsers);
-                renderAdminPanel();
-            }
-        };
-
-        document.getElementById('admin-refresh-btn').addEventListener('click', renderAdminPanel);
-
-        document.getElementById('admin-clear-all-btn').addEventListener('click', () => {
-            if (confirm("Are you sure you want to permanently delete ALL user accounts stored in this browser?")) {
-                setStore('pocketplan_all_users', []);
-                renderAdminPanel();
-            }
-        });
-
-        document.getElementById('admin-logout-btn').addEventListener('click', () => {
-            removeStore('pocketplan_is_admin');
-            isAdminSession = false;
-            checkAuth();
-        });
-
-        // Install Helper Modal Logic
-        document.getElementById('install-guide-btn').addEventListener('click', () => {
-            const modal = document.getElementById('pwa-install-modal');
-            const instructions = document.getElementById('pwa-instructions');
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-            if (isIOS) {
-                instructions.innerHTML = `
-                    <p class="font-bold text-slate-900 mb-1">For iPhone & iPad (Safari):</p>
-                    <ol class="list-decimal pl-4 space-y-1.5">
-                        <li>Tap the <strong>Share</strong> button <span class="text-base">⎋</span> at the bottom of your browser.</li>
-                        <li>Scroll down and tap <strong>"Add to Home Screen"</strong> ➕.</li>
-                        <li>Tap <strong>Add</strong> in the top right corner!</li>
-                    </ol>
-                `;
-            } else {
-                instructions.innerHTML = `
-                    <p class="font-bold text-slate-900 mb-1">For Android & Desktop (Chrome/Edge):</p>
-                    <ol class="list-decimal pl-4 space-y-1.5">
-                        <li>Tap the <strong>three dots menu</strong> ⋮ in the top right corner.</li>
-                        <li>Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</li>
-                        <li>Confirm by tapping <strong>Install</strong>.</li>
-                    </ol>
-                `;
-            }
-            modal.classList.remove('hidden');
-        });
-
-        document.getElementById('close-install-modal-btn').addEventListener('click', () => {
-            document.getElementById('pwa-install-modal').classList.add('hidden');
-        });
-
-        document.getElementById('auth-toggle-btn').addEventListener('click', () => {
-            isLoginMode = !isLoginMode;
-            showAuthError(null);
-
-            if (isLoginMode) {
-                document.getElementById('auth-title').innerText = 'Welcome Back 🎅';
-                document.getElementById('auth-subtitle').innerText = 'Log in to unwrap your budget and gift goals.';
-                document.getElementById('auth-btn').innerText = 'Log In 🎄';
-                document.getElementById('auth-toggle-btn').innerText = "Don't have an account? Sign up 🍬";
-            } else {
-                document.getElementById('auth-title').innerText = 'PocketPlan 🎄';
-                document.getElementById('auth-subtitle').innerText = 'Create an account to save your holiday budget, splits, and gift goals.';
-                document.getElementById('auth-btn').innerText = 'Sign Up 🎁';
-                document.getElementById('auth-toggle-btn').innerText = 'Already have an account? Log in ❄️';
-            }
-        });
-
-        document.getElementById('auth-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            showAuthError(null);
-
-            const username = document.getElementById('auth-username').value.trim();
-            const password = document.getElementById('auth-password').value.trim();
-
-            if (!username || !password) {
-                showAuthError("Please enter both a username and password.");
-                return;
-            }
-
-            // Check Admin Credentials
-            if (username === ADMIN_USER && password === ADMIN_PASS) {
-                isAdminSession = true;
-                setStore('pocketplan_is_admin', true);
-                document.getElementById('auth-form').reset();
-                checkAuth();
-                return;
-            }
-
-            // Prevent regular sign-up with the reserved admin username
-            if (!isLoginMode && username.toLowerCase() === ADMIN_USER.toLowerCase()) {
-                showAuthError("That username is reserved. Please choose a different username.");
-                return;
-            }
-
-            let allUsers = getStore('pocketplan_all_users') || [];
-
-            if (!isLoginMode) {
-                const exists = allUsers.some(u => u.username.toLowerCase() === username.toLowerCase());
-                if (exists) {
-                    showAuthError("That username is already taken! Click 'Log in' below instead.");
-                    return;
-                }
-                currentUser = {
-                    username: username,
-                    password: password,
-                    data: { income: 3000, expenses: [], splits: [], goals: [], theme: 'white', tiktok: '@ArtaFrizz' }
-                };
-                allUsers.push(currentUser);
-            } else {
-                const found = allUsers.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
-                if (!found) {
-                    showAuthError("Invalid username or password. Double-check your spelling or sign up!");
-                    return;
-                }
-                currentUser = found;
-                if (!currentUser.data.tiktok) currentUser.data.tiktok = '@ArtaFrizz';
-            }
-
-            setStore('pocketplan_current_user', currentUser);
-            setStore('pocketplan_all_users', allUsers);
-            document.getElementById('auth-form').reset();
-            checkAuth();
-        });
-
-        document.getElementById('logout-btn').addEventListener('click', () => {
-            removeStore('pocketplan_current_user');
-            currentUser = null;
-            checkAuth();
-        });
-
-        function setTheme(themeName) {
-            document.body.setAttribute('data-theme', themeName);
-            if (currentUser) {
-                currentUser.data.theme = themeName;
-                saveState(false);
-            }
-        }
-
-        document.querySelectorAll('[data-set-theme]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                setTheme(btn.getAttribute('data-set-theme'));
-            });
-        });
-
-        function saveState(shouldRender = true) {
-            if (!currentUser) return;
-            setStore('pocketplan_current_user', currentUser);
-            let allUsers = getStore('pocketplan_all_users') || [];
-            allUsers = allUsers.map(u => u.username === currentUser.username ? currentUser : u);
-            setStore('pocketplan_all_users', allUsers);
-            if (shouldRender) renderAll();
-        }
-
-        document.getElementById('monthly-income').addEventListener('input', (e) => {
-            if (!currentUser) return;
-            currentUser.data.income = parseFloat(e.target.value) || 0;
-            saveState();
-        });
-
-        document.getElementById('open-camera-btn').addEventListener('click', async () => {
-            document.getElementById('camera-modal').classList.remove('hidden');
-            try {
-                mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-                document.getElementById('camera-preview').srcObject = mediaStream;
-            } catch (err) {
-                alert("Could not access camera. Please check browser permissions or paste an image URL instead.");
-                closeCameraModal();
-            }
-        });
-
-        function closeCameraModal() {
-            document.getElementById('camera-modal').classList.add('hidden');
-            if (mediaStream) {
-                mediaStream.getTracks().forEach(track => track.stop());
-                mediaStream = null;
-            }
-        }
-
-        document.getElementById('cancel-camera-btn').addEventListener('click', closeCameraModal);
-
-        document.getElementById('capture-photo-btn').addEventListener('click', () => {
-            const video = document.getElementById('camera-preview');
-            const canvas = document.getElementById('snapshot-canvas');
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 480;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-            pendingCameraPhoto = canvas.toDataURL('image/jpeg', 0.7);
-            document.getElementById('captured-thumb').src = pendingCameraPhoto;
-            document.getElementById('captured-preview-bar').classList.remove('hidden');
-            document.getElementById('goal-image-url').value = '';
-            closeCameraModal();
-        });
-
-        function clearCapturedPhoto() {
-            pendingCameraPhoto = null;
-            document.getElementById('captured-preview-bar').classList.add('hidden');
-        }
-        document.getElementById('clear-photo-btn').addEventListener('click', clearCapturedPhoto);
-
-        document.getElementById('expense-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('exp-name').value.trim();
-            const category = document.getElementById('exp-category').value;
-            const amount = parseFloat(document.getElementById('exp-amount').value);
-
-            currentUser.data.expenses.unshift({ id: Date.now(), name, category, amount });
-            e.target.reset();
-            saveState();
-        });
-
-        window.deleteExpense = function(id) {
-            currentUser.data.expenses = currentUser.data.expenses.filter(item => item.id !== id);
-            saveState();
-        };
-
-        document.getElementById('split-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const title = document.getElementById('split-title').value.trim();
-            const total = parseFloat(document.getElementById('split-total').value);
-            const friendsRaw = document.getElementById('split-friends').value.split(',').map(f => f.trim()).filter(Boolean);
-
-            if (friendsRaw.length === 0) return;
-
-            const totalPeople = friendsRaw.length + 1;
-            const perPerson = total / totalPeople;
-
-            const participants = friendsRaw.map(friend => ({
-                name: friend,
-                owed: perPerson,
-                settled: false
-            }));
-
-            currentUser.data.splits.unshift({ id: Date.now(), title, total, perPerson, participants });
-            e.target.reset();
-            saveState();
-        });
-
-        window.toggleSettle = function(splitId, friendIndex) {
-            const split = currentUser.data.splits.find(s => s.id === splitId);
-            if (split && split.participants[friendIndex]) {
-                split.participants[friendIndex].settled = !split.participants[friendIndex].settled;
-                saveState();
-            }
-        };
-
-        window.deleteSplit = function(id) {
-            currentUser.data.splits = currentUser.data.splits.filter(s => s.id !== id);
-            saveState();
-        };
-
-        document.getElementById('goal-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('goal-name').value.trim();
-            const target = parseFloat(document.getElementById('goal-target').value);
-            const urlInput = document.getElementById('goal-image-url').value.trim();
-
-            const image = pendingCameraPhoto || urlInput || 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&auto=format&fit=crop&q=60';
-
-            currentUser.data.goals.push({
-                id: Date.now(),
-                name,
-                target,
-                saved: 0,
-                image
-            });
-
-            e.target.reset();
-            clearCapturedPhoto();
-            saveState();
-        });
-
-        window.addDeposit = function(goalId) {
-            const amountStr = prompt("How much would you like to add to this goal ($)?", "25");
-            const amount = parseFloat(amountStr);
-            if (isNaN(amount) || amount <= 0) return;
-
-            const goal = currentUser.data.goals.find(g => g.id === goalId);
-            if (goal) {
-                goal.saved += amount;
-                saveState();
-            }
-        };
-
-        window.deleteGoal = function(goalId) {
-            currentUser.data.goals = currentUser.data.goals.filter(g => g.id !== goalId);
-            saveState();
-        };
-
-        function renderAll() {
-            if (!currentUser) return;
-            const state = currentUser.data;
-
-            const totalExpenses = state.expenses.reduce((sum, item) => sum + item.amount, 0);
-            const remaining = state.income - totalExpenses;
-            const totalOwed = state.splits.reduce((sum, split) => {
-                const unsettled = split.participants.filter(p => !p.settled).reduce((s, p) => s + p.owed, 0);
-                return sum + unsettled;
-            }, 0);
-
-            document.getElementById('total-expenses-display').innerText = `$${totalExpenses.toFixed(2)}`;
-            const remEl = document.getElementById('remaining-budget-display');
-            remEl.innerText = `$${remaining.toFixed(2)}`;
-            remEl.className = `text-2xl font-bold mt-1 ${remaining >= 0 ? 'text-emerald-500' : 'text-red-500'}`;
-            document.getElementById('total-owed-display').innerText = `$${totalOwed.toFixed(2)}`;
-
-            const expList = document.getElementById('expense-list');
-            if (state.expenses.length === 0) {
-                expList.innerHTML = '<p class="text-xs theme-muted italic">No expenses added yet.</p>';
-            } else {
-                expList.innerHTML = state.expenses.map(exp => `
-                    <div class="theme-subcard flex justify-between items-center p-3 rounded-xl border text-sm">
-                        <div>
-                            <p class="font-semibold">${exp.name}</p>
-                            <span class="text-[11px] px-2 py-0.5 bg-emerald-500/15 text-emerald-600 rounded-full font-medium">${exp.category}</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="font-bold">-$${exp.amount.toFixed(2)}</span>
-                            <button type="button" onclick="deleteExpense(${exp.id})" class="theme-muted hover:text-red-500 text-xs font-bold cursor-pointer">✕</button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            const splitList = document.getElementById('split-list');
-            if (state.splits.length === 0) {
-                splitList.innerHTML = '<p class="text-xs theme-muted italic">No shared bills yet.</p>';
-            } else {
-                splitList.innerHTML = state.splits.map(split => `
-                    <div class="theme-subcard p-3 rounded-xl border text-sm">
-                        <div class="flex justify-between items-center mb-2">
-                            <p class="font-bold">${split.title} <span class="text-xs font-normal theme-muted">(Total: $${split.total.toFixed(2)})</span></p>
-                            <button type="button" onclick="deleteSplit(${split.id})" class="theme-muted hover:text-red-500 text-xs font-bold cursor-pointer">✕</button>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${split.participants.map((p, idx) => `
-                                <button type="button" onclick="toggleSettle(${split.id}, ${idx})" 
-                                    class="text-xs px-2.5 py-1 rounded-lg border transition cursor-pointer ${p.settled ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 line-through' : 'theme-card hover:opacity-80'}">
-                                    ${p.name}: $${p.owed.toFixed(2)} ${p.settled ? '✓' : ''}
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            const goalsGrid = document.getElementById('goals-grid');
-            if (state.goals.length === 0) {
-                goalsGrid.innerHTML = '<p class="text-xs theme-muted italic col-span-full">No savings goals created yet.</p>';
-            } else {
-                goalsGrid.innerHTML = state.goals.map(goal => {
-                    const pct = Math.min(100, Math.round((goal.saved / goal.target) * 100));
-                    const isComplete = pct >= 100;
-                    const fallbackImg = 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&auto=format&fit=crop&q=60';
-                    return `
-                        <div class="theme-subcard rounded-2xl border overflow-hidden flex flex-col justify-between shadow-sm">
-                            <div class="relative h-40 w-full bg-slate-200 overflow-hidden">
-                                <img src="${goal.image || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${goal.name}" class="w-full h-full object-cover">
-                                <button type="button" onclick="deleteGoal(${goal.id})" title="Delete Goal"
-                                    class="absolute top-2 right-2 bg-black/60 hover:bg-red-600 text-white w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition cursor-pointer">
-                                    ✕
-                                </button>
-                                ${isComplete ? '<span class="absolute bottom-2 left-2 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">Goal Reached! 🎉</span>' : ''}
-                            </div>
-
-                            <div class="p-4 flex-1 flex flex-col justify-between">
-                                <div>
-                                    <div class="flex justify-between items-center mb-1">
-                                        <h3 class="font-bold text-base truncate">${goal.name}</h3>
-                                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${isComplete ? 'bg-emerald-500/20 text-emerald-600' : 'bg-indigo-500/15 text-indigo-600'}">
-                                            ${pct}%
-                                        </span>
-                                    </div>
-                                    <p class="text-xs theme-muted mb-2.5">$${goal.saved.toFixed(2)} of $${goal.target.toFixed(2)}</p>
-                                    
-                                    <div class="w-full bg-slate-300/40 h-3 rounded-full overflow-hidden mb-4">
-                                        <div class="${isComplete ? 'bg-emerald-500' : 'theme-btn'} h-full transition-all duration-300" style="width: ${pct}%"></div>
-                                    </div>
-                                </div>
-
-                                <button type="button" onclick="addDeposit(${goal.id})" class="theme-card w-full py-2 border font-semibold rounded-xl text-xs hover:opacity-80 transition cursor-pointer">
-                                    + Add Savings
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-        }
-
-        checkAuth();
-    </script>
-</body>
-</html>
+    initApp();
+</script>
